@@ -40,6 +40,13 @@
     <!-- Overlay for better text readability -->
     <div class="absolute inset-0 bg-black/80 backdrop-blur-[70px]"></div>
 
+    <!-- Full Screen Button -->
+    <button id="fullscreen-btn" class="absolute top-6 right-6 z-50 p-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white/70 hover:text-white transition-all duration-300 group ring-1 ring-white/10 hover:ring-white/30 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:scale-110 transition-transform">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+    </button>
+
     <div id="main-card" class="relative z-10 max-w-md w-full p-8 bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl flex flex-col items-center gap-8 border-t border-l border-white/30 border-b border-r border-white/10 ring-1 ring-white/5 transition-transform duration-100 ease-out" style="transform-style: preserve-3d;">
         <!-- Dynamic Glare Effect -->
         <div id="card-glare" class="absolute inset-0 rounded-2xl pointer-events-none z-0" style="background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 80%); opacity: 0; mix-blend-mode: overlay; transition: opacity 0.5s;"></div>
@@ -234,6 +241,21 @@
         document.addEventListener('mouseout', (e) => {
             if (!e.relatedTarget && !e.toElement) {
                 resetCard();
+            }
+        });
+
+        // Full Screen Logic
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch((e) => {
+                    console.error(`Error attempting to enable full-screen mode: ${e.message} (${e.name})`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
             }
         });
     </script>
