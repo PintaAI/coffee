@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Timer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes steam {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.8);
+                opacity: 0;
+            }
+            25% {
+                transform: translateY(-8px) translateX(2px) scale(1);
+                opacity: 0.4;
+            }
+            50% {
+                transform: translateY(-15px) translateX(-1px) scale(1.1);
+                opacity: 0.7;
+            }
+            75% {
+                transform: translateY(-22px) translateX(3px) scale(1);
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-30px) translateX(0) scale(0.7);
+                opacity: 0;
+            }
+        }
+        .steam-1 { animation: steam 3s infinite ease-in-out; animation-delay: 0.5s; }
+        .steam-2 { animation: steam 3s infinite ease-in-out; animation-delay: 1.2s; }
+        .steam-3 { animation: steam 3s infinite ease-in-out; animation-delay: 1.9s; }
+    </style>
+</head>
+<body style="perspective: 1000px;" class="bg-[url('https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=2071&auto=format&fit=crop')] bg-cover bg-center  bg-no-repeat bg-fixed text-white min-h-screen flex flex-col items-center justify-center font-sans relative">
+    <!-- Overlay for better text readability -->
+    <div class="absolute inset-0 bg-black/90 backdrop-blur-[121px]"></div>
+
+    <div id="main-card" class="relative z-10 max-w-md w-full p-8 bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl flex flex-col items-center gap-8 border-t border-l border-white/30 border-b border-r border-white/10 ring-1 ring-white/5 transition-transform duration-100 ease-out" style="transform-style: preserve-3d;">
+        <!-- Dynamic Glare Effect -->
+        <div id="card-glare" class="absolute inset-0 rounded-2xl pointer-events-none z-0" style="background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 80%); opacity: 0; mix-blend-mode: overlay; transition: opacity 0.5s;"></div>
+        
+        <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-gray-100 to-gray-400 drop-shadow-sm relative z-10" style="transform: translateZ(30px);">Focus</h1>
+
+        <!-- Coffee Cup SVG -->
+        <div class="relative w-64 h-64" style="overflow: visible; transform: translateZ(40px);">
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-lg" style="overflow: visible;">
+                <!-- Steam (hidden when not running or empty) -->
+                <g id="steam-group" class="opacity-0 transition-opacity duration-500" style="z-index: 10;">
+                    <path class="steam-1" d="M80 25 Q90 15 100 25" stroke="#cbd5e1" stroke-width="4" fill="none" />
+                    <path class="steam-2" d="M100 20 Q110 10 120 20" stroke="#cbd5e1" stroke-width="4" fill="none" />
+                    <path class="steam-3" d="M120 25 Q130 15 140 25" stroke="#cbd5e1" stroke-width="4" fill="none" />
+                </g>
+
+                <defs>
+                    <linearGradient id="silver-body" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#9ca3af;stop-opacity:1" />
+                        <stop offset="25%" style="stop-color:#e5e7eb;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#d1d5db;stop-opacity:1" />
+                        <stop offset="75%" style="stop-color:#9ca3af;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#6b7280;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="silver-handle" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#9ca3af;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#e5e7eb;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#6b7280;stop-opacity:1" />
+                    </linearGradient>
+                    <clipPath id="liquid-mask">
+                        <path d="M44 50 L52 158 C52 176 148 176 148 158 L156 50 Z" />
+                    </clipPath>
+                </defs>
+
+                <!-- Cup Handle -->
+                <path d="M160 70 C190 70 190 130 160 130" stroke="url(#silver-handle)" stroke-width="12" fill="none" stroke-linecap="round" class="drop-shadow-sm" />
+
+                <!-- Cup Body Background -->
+                <path d="M40 50 L50 160 C50 180 150 180 150 160 L160 50 Z" fill="url(#silver-body)" stroke="#6b7280" stroke-width="2" />
+
+                <!-- Coffee Liquid -->
+                <g clip-path="url(#liquid-mask)">
+                    <!-- The rect height/y will be manipulated by JS -->
+                    <rect id="coffee-liquid" x="0" y="50" width="200" height="150" fill="#6F4E37" class="transition-all duration-1000 ease-linear" />
+                </g>
+
+                <!-- Cup Body Outline (to cover liquid edges) -->
+                <path d="M40 50 L50 160 C50 180 150 180 150 160 L160 50 Z" fill="none" stroke="url(#silver-body)" stroke-width="6" opacity="0.3" />
+                <path d="M40 50 L50 160 C50 180 150 180 150 160 L160 50 Z" fill="none" stroke="#4b5563" stroke-width="1" />
+            </svg>
+            
+            <!-- Timer Overlay -->
+            <div class="absolute inset-0 flex items-center justify-center pt-10 pointer-events-none" style="z-index: 5;">
+                <span id="timer-display" class="text-4xl font-bold text-white drop-shadow-md font-mono">25:00</span>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex flex-col gap-4 w-full">
+            <!-- Time Selection -->
+            <div class="flex justify-center gap-2 flex-wrap">
+                <button onclick="startTimer(5)" class="px-3 py-2 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/20 rounded-lg text-sm font-medium transition-all text-sky-100 hover:text-white backdrop-blur-sm shadow-sm">5m</button>
+                <button onclick="startTimer(15)" class="px-3 py-2 bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/20 rounded-lg text-sm font-medium transition-all text-indigo-100 hover:text-white backdrop-blur-sm shadow-sm">15m</button>
+                <button onclick="startTimer(25)" class="px-3 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/20 rounded-lg text-sm font-medium transition-all text-purple-100 hover:text-white backdrop-blur-sm shadow-sm">25m</button>
+                <button onclick="startTimer(45)" class="px-3 py-2 bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/20 rounded-lg text-sm font-medium transition-all text-pink-100 hover:text-white backdrop-blur-sm shadow-sm">45m</button>
+                <button onclick="startTimer(60)" class="px-3 py-2 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/20 rounded-lg text-sm font-medium transition-all text-rose-100 hover:text-white backdrop-blur-sm shadow-sm">60m</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timeLeft = 25 * 60;
+        let totalTime = 25 * 60;
+        let timerId = null;
+        let isRunning = false;
+
+        const timerDisplay = document.getElementById('timer-display');
+        const liquid = document.getElementById('coffee-liquid');
+        const steamGroup = document.getElementById('steam-group');
+
+        const FULL_Y = 50;
+        const EMPTY_Y = 170; 
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const percentage = timeLeft / totalTime;
+            
+            const newY = EMPTY_Y - ((EMPTY_Y - FULL_Y) * percentage);
+            liquid.setAttribute('y', newY);
+
+            if (isRunning && timeLeft > 0) {
+                steamGroup.classList.remove('opacity-0');
+            } else {
+                steamGroup.classList.add('opacity-0');
+            }
+        }
+
+        function startTimer(minutes) {
+            // Reset any existing timer
+            if (timerId) {
+                clearInterval(timerId);
+            }
+            
+            // Set new time
+            totalTime = minutes * 60;
+            timeLeft = totalTime;
+            isRunning = true;
+            
+            // Start the countdown
+            timerId = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                } else {
+                    completeTimer();
+                }
+            }, 1000);
+            
+            updateDisplay();
+        }
+
+        function completeTimer() {
+            isRunning = false;
+            clearInterval(timerId);
+            timerId = null;
+            
+            // Show completion state briefly
+            timerDisplay.textContent = 'Done!';
+            timerDisplay.classList.add('text-emerald-400');
+            
+            setTimeout(() => {
+                timerDisplay.classList.remove('text-emerald-400');
+                // Reset to the last selected time
+                timeLeft = totalTime;
+                updateDisplay();
+            }, 3000);
+        }
+
+        updateDisplay();
+
+        // Parallax Effect
+        const card = document.getElementById('main-card');
+        const glare = document.getElementById('card-glare');
+
+        function resetCard() {
+            // Add smooth transition for the reset
+            card.style.transition = 'transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.8s ease';
+            card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+            card.style.boxShadow = '0 25px 50px -12px rgba(0, 0, 0, 0.25)'; // Reset to default shadow
+            
+            // Fade out glare
+            glare.style.opacity = '0';
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            // Calculate rotation
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 20; // Increased sensitivity slightly
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 20;
+            
+            // Apply rotation with instant response (remove transition)
+            card.style.transition = 'none';
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+
+            // Dynamic Shadow for depth (moves with the light source/mouse)
+            // If mouse is left, shadow goes right to create depth
+            const shadowX = xAxis * 2;
+            const shadowY = yAxis * 2;
+            card.style.boxShadow = `${shadowX}px ${shadowY}px 40px rgba(0,0,0,0.4)`;
+
+            // Calculate glare position relative to card
+            const rect = card.getBoundingClientRect();
+            const cardX = e.clientX - rect.left;
+            const cardY = e.clientY - rect.top;
+            
+            // Update glare gradient position
+            const xPercent = (cardX / rect.width) * 100;
+            const yPercent = (cardY / rect.height) * 100;
+            
+            // More intense, smaller glare for "glassy" feel
+            glare.style.background = `radial-gradient(circle at ${xPercent}% ${yPercent}%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 80%)`;
+            glare.style.opacity = '1';
+        });
+
+        // Reset when mouse leaves document or window blur
+        document.addEventListener('mouseleave', resetCard);
+        window.addEventListener('blur', resetCard);
+    </script>
+</body>
+</html>
