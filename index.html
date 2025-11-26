@@ -33,9 +33,12 @@
         .steam-3 { animation: steam 3s infinite ease-in-out; animation-delay: 1.9s; }
     </style>
 </head>
-<body style="perspective: 1000px;" class="bg-[url('https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=2071&auto=format&fit=crop')] bg-cover bg-center  bg-no-repeat bg-fixed text-white min-h-screen flex flex-col items-center justify-center font-sans relative">
+<body style="perspective: 1000px;" class="bg-[url('https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=2071&auto=format&fit=crop')] bg-cover bg-center  bg-no-repeat bg-fixed text-white min-h-screen flex flex-col items-center justify-center font-sans relative overflow-hidden">
+    <!-- Background for parallax effect -->
+    <div id="bg-parallax" class="absolute inset-0 bg-cover bg-center transition-transform duration-200 ease-out" style="background-image: url('https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=2071&auto=format&fit=crop'); transform: scale(1.1);"></div>
+    
     <!-- Overlay for better text readability -->
-    <div class="absolute inset-0 bg-black/90 backdrop-blur-[121px]"></div>
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-[70px]"></div>
 
     <div id="main-card" class="relative z-10 max-w-md w-full p-8 bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl flex flex-col items-center gap-8 border-t border-l border-white/30 border-b border-r border-white/10 ring-1 ring-white/5 transition-transform duration-100 ease-out" style="transform-style: preserve-3d;">
         <!-- Dynamic Glare Effect -->
@@ -183,31 +186,21 @@
         // Parallax Effect
         const card = document.getElementById('main-card');
         const glare = document.getElementById('card-glare');
-
-        function resetCard() {
-            // Add smooth transition for the reset
-            card.style.transition = 'transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.8s ease';
-            card.style.transform = 'rotateY(0deg) rotateX(0deg)';
-            card.style.boxShadow = '0 25px 50px -12px rgba(0, 0, 0, 0.25)'; // Reset to default shadow
-            
-            // Fade out glare
-            glare.style.opacity = '0';
-        }
+        const bgParallax = document.getElementById('bg-parallax');
 
         document.addEventListener('mousemove', (e) => {
-            // Calculate rotation
-            const xAxis = (window.innerWidth / 2 - e.pageX) / 20; // Increased sensitivity slightly
-            const yAxis = (window.innerHeight / 2 - e.pageY) / 20;
+            // Calculate rotation for card
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
             
             // Apply rotation with instant response (remove transition)
             card.style.transition = 'none';
             card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
 
-            // Dynamic Shadow for depth (moves with the light source/mouse)
-            // If mouse is left, shadow goes right to create depth
-            const shadowX = xAxis * 2;
-            const shadowY = yAxis * 2;
-            card.style.boxShadow = `${shadowX}px ${shadowY}px 40px rgba(0,0,0,0.4)`;
+            // Calculate background parallax (moves in opposite direction)
+            const bgX = (e.pageX - window.innerWidth / 2) / 50;
+            const bgY = (e.pageY - window.innerHeight / 2) / 50;
+            bgParallax.style.transform = `translate(${bgX}px, ${bgY}px) scale(1.1)`;
 
             // Calculate glare position relative to card
             const rect = card.getBoundingClientRect();
@@ -218,14 +211,31 @@
             const xPercent = (cardX / rect.width) * 100;
             const yPercent = (cardY / rect.height) * 100;
             
-            // More intense, smaller glare for "glassy" feel
-            glare.style.background = `radial-gradient(circle at ${xPercent}% ${yPercent}%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 80%)`;
+            glare.style.background = `radial-gradient(circle at ${xPercent}% ${yPercent}%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 80%)`;
             glare.style.opacity = '1';
         });
 
-        // Reset when mouse leaves document or window blur
+        function resetCard() {
+            // Add smooth transition for the reset
+            card.style.transition = 'transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+            
+            // Reset background position
+            bgParallax.style.transition = 'transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            bgParallax.style.transform = 'translate(0, 0) scale(1.1)';
+            
+            // Fade out glare
+            glare.style.opacity = '0';
+        }
+
         document.addEventListener('mouseleave', resetCard);
-        window.addEventListener('blur', resetCard);
+
+        // Ensure reset triggers when mouse leaves window (robust fallback)
+        document.addEventListener('mouseout', (e) => {
+            if (!e.relatedTarget && !e.toElement) {
+                resetCard();
+            }
+        });
     </script>
 </body>
 </html>
