@@ -1,0 +1,25 @@
+{
+  "name": "Coffee Timer",
+  "short_name": "Coffee Timer",
+  "description": "A beautiful coffee-themed focus timer for productivity",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#6F4E37",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjMDAwMDAwIi8+CjxwYXRoIGQ9Ik00OCA0OEw1NiAxNDRDNTYgMTYwIDEzNiAxNjAgMTM2IDE0NEwxNDQgNDhINDhaIiBmaWxsPSIjNkY0RTM3Ii8+CjxwYXRoIGQ9Ik0xNDQgNjhDMTY4IDY4IDE2OCAxMjQgMTQ0IDEyNCIgc3Ryb2tlPSIjOUNBM0FGIiBzdHJva2Utd2lkdGg9IjgiIGZpbGw9Im5vbmUiLz4KPHN2Zz4=",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSIjMDAwMDAwIi8+CjxwYXRoIGQ9Ik0xMjggMTI4TDE0NCAzODRDMTQ0IDQyOCAzNjggNDI4IDM2OCAzODRMMzg0IDEyOEgxMjhaIiBmaWxsPSIjNkY0RTM3Ii8+CjxwYXRoIGQ9Ik0zODQgMTkyQzQ0OCAxOTIgNDQ4IDMyMCAzODQgMzIwIiBzdHJva2U9IiM5Q0EzQUYiIHN0cm9rZS13aWR0aD0iMTYiIGZpbGw9Im5vbmUiLz4KPHN2Zz4=",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "lang": "en"
+}

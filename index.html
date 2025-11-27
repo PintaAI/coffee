@@ -4,6 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coffee Timer</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#6F4E37">
+    <meta name="description" content="A beautiful coffee-themed focus timer for productivity">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Coffee Timer">
+    <meta name="application-name" content="Coffee Timer">
+    <meta name="msapplication-TileColor" content="#6F4E37">
+    <meta name="msapplication-config" content="/browserconfig.xml">
+    
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjMDAwMDAwIi8+CjxwYXRoIGQ9Ik00OCA0OEw1NiAxNDRDNTYgMTYwIDEzNiAxNjAgMTM2IDE0NEwxNDQgNDhINDhaIiBmaWxsPSIjNkY0RTM3Ii8+CjxwYXRoIGQ9Ik0xNDQgNjhDMTY4IDY4IDE2OCAxMjQgMTQ0IDEyNCIgc3Ryb2tlPSIjOUNBM0FGIiBzdHJva2Utd2lkdGg9IjgiIGZpbGw9Im5vbmUiLz4KPHN2Zz4=">
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @keyframes steam {
@@ -288,6 +305,19 @@
                 }
             }
         });
+
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
     </script>
 </body>
 </html>
